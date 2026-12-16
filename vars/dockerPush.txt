@@ -1,0 +1,25 @@
+dockerPush — Secure Registry Push
+=================================
+
+Purpose
+-------
+Logs in safely via --password-stdin, tags with namespace/registry, pushes to
+DockerHub (or custom registry), logs out in a finally block, and returns the
+pushed image reference.
+
+Signature
+---------
+String pushedImage = dockerPush(Map config = [:])
+
+Required parameters
+-------------------
+  image          Image reference returned by dockerBuild().
+  credentialsId  Jenkins usernamePassword credential ID (no hardcoded default).
+
+Optional parameters
+-------------------
+  registry       Default: '' (DockerHub), or e.g. 'ghcr.io'.
+
+Example
+-------
+  def pushedImage = dockerPush(image: builtImage, credentialsId: 'dockerhub')

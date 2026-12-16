@@ -1,0 +1,33 @@
+dependencyScan — OWASP Dependency-Check Scan
+============================================
+
+Purpose
+-------
+Runs the Jenkins OWASP Dependency-Check Plugin with a 3-layer exclusion
+mechanism: built-in resources/owasp/.owaspignore, the target repo's own
+.owaspignore, and a Groovy excludes list.
+
+Signature
+---------
+dependencyScan(Map config = [:])
+
+Required parameters
+-------------------
+  toolName          OWASP Dependency-Check Jenkins tool installation name (no hardcoded default).
+
+Optional parameters
+-------------------
+  scanPath          Default: '.' (Defaults.SCAN_PATH).
+  format            Default: 'ALL' (Defaults.OWASP_FORMAT).
+  ignoreFile        Default: '.owaspignore' (Defaults.OWASP_IGNORE_FILE).
+  useDefaultIgnore  Default: true.
+  excludes          Default: [] — extra Groovy List of exclude patterns.
+  suppressionFile   Default: 'owasp-suppressions.xml' (appended automatically if present).
+  nvdCredentialsId  Optional Secret Text credential ID for the NVD API key.
+  failOnCritical    Optional Integer — fail build when critical CVE count >= threshold.
+  extraArgs         Default: ''.
+
+Example
+-------
+  dependencyScan(toolName: 'OWASP Dependency-Check',
+                 excludes: ['**/test/**'], failOnCritical: 5)

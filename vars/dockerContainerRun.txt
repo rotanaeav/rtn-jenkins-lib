@@ -1,0 +1,40 @@
+dockerContainerRun — Master -> Slave Container Deployment
+=========================================================
+
+Purpose
+-------
+Pulls the pushed image on the target (Slave) node (with optional private
+DockerHub login), stops/removes any existing container, runs the new container
+with Traefik labels or direct host port mapping, verifies it is running, and
+prunes dangling images.
+
+Signature
+---------
+dockerContainerRun(Map config = [:])
+
+Required parameters
+-------------------
+  image             Pushed image reference, e.g. user/app:1.2.0.
+
+Optional parameters
+-------------------
+  slaveLabel        If set, wraps execution in node(slaveLabel).
+  credentialsId     Optional usernamePassword credential for private repos.
+  registry          Default: '' (DockerHub).
+  containerName     Default: sanitized base image name.
+  project           Optional Map returned by projectTypeScan().
+  containerPort     Default: project.defaultPort ?: 80.
+  hostPort          Optional direct -p hostPort:containerPort mapping.
+  domain            Optional Traefik domain, e.g. 'app.example.com'.
+  pathPrefix        Optional Traefik path rule, e.g. '/api'.
+  traefikNetwork    Default: 'traefik-net' (Defaults.TRAEFIK_NETWORK); customizable.
+  network           Alias for traefikNetwork.
+  enableTls         Default: false (uses entrypoint 'websecure' + letsencrypt when true).
+  envVars           Default: [:] — Map of -e KEY=VALUE runtime environment variables.
+  extraRunArgs      Default: ''.
+  cleanupOldImages  Default: true (docker image prune -f).
+
+Example
+-------
+  dockerContainerRun(image: pushedImage, slaveLabel: 'slave-01',
+                     project: projectInfo, domain: 'app.example.com')

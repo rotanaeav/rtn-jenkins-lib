@@ -1,0 +1,34 @@
+dockerBuild — Parameterized Docker Image Build
+==============================================
+
+Purpose
+-------
+Auto-injects .dockerignore, Dockerfile template, and nginx.conf only when
+missing in the target repository; tags images with the detected project version;
+supports full base image overrides (OpenJDK eclipse-temurin:latest LTS v21+ by
+default, or optional GraalVM/custom images).
+
+Signature
+---------
+String builtImage = dockerBuild(Map config = [:])
+
+Parameters
+----------
+  project            Optional Map returned by projectTypeScan().
+  imageName          Required (or derived from project.name), sanitized to lowercase.
+  imageTag           Default: project.dockerTag ?: project.version ?: '1.0.0'.
+  appendBuildNumber  Default: false (appends -${env.BUILD_NUMBER} when true).
+  dockerfile         Default: 'Dockerfile'.
+  template           Default: project.template.
+  context            Default: '.'.
+  nodeImage          Default: 'node:alpine'.
+  nginxImage         Default: 'nginx:alpine-slim'.
+  mavenImage         Default: 'maven:latest'.
+  gradleImage        Default: 'gradle:latest'.
+  javaImage          Default: 'eclipse-temurin:latest' (or e.g. 'ghcr.io/graalvm/jdk-community:21').
+  port               Default: project.defaultPort (8888 Spring, 3000 Next.js, 80 React/HTML).
+  buildArgs          Default: [:] — extra --build-arg key/value pairs.
+
+Example
+-------
+  def builtImage = dockerBuild(project: projectInfo)

@@ -1,0 +1,35 @@
+telegramNotify — Stage-by-Stage & Node-Aware Telegram Notifications
+===================================================================
+
+Purpose
+-------
+Sends a single, clean HTML-formatted Telegram status notification displaying the
+project name/type/version, current stage (env.STAGE_NAME), executing Jenkins
+node (env.NODE_NAME), image tag, deployed URL, and Jenkins build link without
+leaking the bot token in console logs.
+
+Signature
+---------
+telegramNotify(Map config = [:])
+
+Authentication parameters (choose either style)
+-----------------------------------------------
+  credentialsId       Jenkins usernamePassword credential (username=chatId, password=botToken).
+  chatId              Telegram chat ID (when paired with tokenCredentialsId or token).
+  tokenCredentialsId  Jenkins Secret Text credential holding the bot token.
+  token               Raw bot token (prefer Jenkins credentials instead).
+
+Message parameters
+------------------
+  status    'started' | 'success' | 'failed' (defaults to currentBuild.currentResult).
+  stage     Defaults to env.STAGE_NAME.
+  nodeName  Defaults to env.NODE_NAME ?: 'master'.
+  project   Optional Map returned by projectTypeScan().
+  image     Optional Docker image tag.
+  url       Optional deployed application URL.
+  note      Optional extra text note.
+
+Example
+-------
+  telegramNotify(credentialsId: 'telegram', status: 'success',
+                 stage: 'Deploy to Slave', project: projectInfo, image: pushedImage)

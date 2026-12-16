@@ -1,0 +1,29 @@
+traefikSetup — Traefik Reverse-Proxy Bootstrap on Slave
+=======================================================
+
+Purpose
+-------
+Idempotently creates the Docker network (defaults to 'traefik-net', customizable
+via network / traefikNetwork) and starts the traefik container connected to
+/var/run/docker.sock:ro on a Slave node if not already running.
+
+Signature
+---------
+traefikSetup(Map config = [:])
+
+Optional parameters
+-------------------
+  slaveLabel       If set, executes inside node(slaveLabel).
+  traefikImage     Default: 'traefik:latest' (Defaults.TRAEFIK_IMAGE).
+  network          Default: 'traefik-net' (Defaults.TRAEFIK_NETWORK).
+  traefikNetwork   Alias for network.
+  containerName    Default: 'traefik' (Defaults.TRAEFIK_CONTAINER).
+  httpPort         Default: 80 (entrypoint: web).
+  httpsPort        Default: 443 (entrypoint: websecure).
+  enableDashboard  Default: true.
+  dashboardPort    Default: 8080 (Defaults.TRAEFIK_DASHBOARD_PORT).
+  acmeEmail        Optional — enables Let's Encrypt HTTPS on :443 with persistent volume.
+
+Example
+-------
+  traefikSetup(slaveLabel: 'slave-01', network: 'traefik-net')

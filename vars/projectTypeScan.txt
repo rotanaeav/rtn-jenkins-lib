@@ -1,0 +1,26 @@
+projectTypeScan — Dynamic Project & Version Detection
+=====================================================
+
+Purpose
+-------
+Auto-detects React/Vite, Next.js, Spring Boot (Maven), Spring Boot (Gradle), or
+Static HTML/CSS/JS projects, and extracts the project name and version directly
+from package.json, pom.xml, or build.gradle(.kts).
+
+Signature
+---------
+Map project = projectTypeScan(Map config = [:])
+
+Optional parameters
+-------------------
+  name          Override detected project name.
+  version       Override detected project version (fallback: Defaults.FALLBACK_VERSION = '1.0.0').
+  allowUnknown  Default: false. When false, fails fast if project type cannot be detected.
+
+Returned Map keys
+-----------------
+  type, label, template, defaultPort, sonarMode, requiresNginxConf, name, version, dockerTag
+
+Example
+-------
+  def projectInfo = projectTypeScan()

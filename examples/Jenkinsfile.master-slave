@@ -1,0 +1,173 @@
+/**
+ * Jenkinsfile.master-slave
+ * ========================
+ * Complete dynamic Master -> Slave pipeline using rtn-jenkins-lib.
+ *
+ * Flow:
+ *   1. projectTypeScan()    - detect project type, name, version, defaultPort
+ *   2. sonarScan()          - SonarQube analysis + 8-min Quality Gate
+ *   3. dependencyScan()     - OWASP Dependency-Check (.owaspignore + list excludes)
+ *   4. dockerBuild()        - build image tagged with detected project version
+ *   5. dockerPush()         - push to DockerHub (or custom registry)
+ *   6. traefikSetup()       - bootstrap Traefik & network on the Slave (optional)
+ *   7. dockerContainerRun() - pull & run container on the Slave behind Traefik
+ *
+ * Telegram messages are sent stage-by-stage with the executing node name.
+ */
+
+@Library('rtn-jenkins-lib') _
+
+// ---------------------------------------------------------------------------
+// Configuration — adjust these for your cluster; no personal IDs hardcoded
+// ---------------------------------------------------------------------------
+def SONAR_INSTALLATION   = 'SonarQube'
+def SONAR_CREDENTIALS    = 'sonar-token'
+def SONAR_TOOL           = 'sonar-scanner'            // required when sonarMode == 'cli'
+
+def OWASP_TOOL           = 'OWASP Dependency-Check'
+def NVD_CREDENTIALS      = ''                         // optional Secret Text ID (e.g. 'nvd-api-key')
+
+def DOCKER_CREDENTIALS   = 'dockerhub'                // usernamePassword for DockerHub
+def DOCKER_REGISTRY      = ''                         // '' = DockerHub, or e.g. 'ghcr.io'
+def PRIVATE_PULL_CRED    = ''                         // set to DOCKER_CREDENTIALS only if repo is private
+
+def SLAVE_LABEL          = 'slave-01'                 // label of the target deploy Slave node
+def TRAEFIK_NETWORK      = 'traefik-net'              // default is 'traefik-net'; change if using custom net
+def TRAEFIK_ACME_EMAIL   = ''                         // set email (e.g. 'ops@example.com') to enable HTTPS
+
+def TELEGRAM_CREDENTIALS = 'telegram'                 // usernamePassword: user=chatId, pass=botToken
+
+def APP_DOMAIN           = 'app.example.com'          // Wildcard A record *.example.com -> Slave IP
+
+// Runtime state shared across stages
+def projectInfo = [:]
+def builtImage  = ''
+def pushedImage = ''
+
+pipeline {
+    agent { label 'master' }
+
+    stages {
+        stage('Checkout & Detect Project') {
+            steps {
+                checkout scm
+                script {
+                    projectInfo = projectTypeScan()
+                }
+                telegramNotify(
+                    credentialsId: TELEGRAM_CREDENTIALS,
+                    status: 'success',
+                    stage: 'Checkout & Detect Project',
+                    project: projectInfo
+                )
+            }
+        }
+
+        stage('SonarQube Scan') {
+            steps {
+                sonarScan(
+                    installationName: SONAR_INSTALLATION,
+                    credentialsId: SONAR_CREDENTIALS,
+                    toolName: SONAR_TOOL,
+                    project: projectInfo
+                )
+                telegramNotify(
+                    credentialsId: TELEGRAM_CREDENTIALS,
+                    status: 'success',
+                    stage: 'SonarQube Scan',
+                    project: projectInfo
+                )
+            }
+        }
+
+        stage('OWASP Dependency-Check') {
+            steps {
+                dependencyScan(
+                    toolName: OWASP_TOOL,
+                    nvdCredentialsId: NVD_CREDENTIALS ?: null,
+                    excludes: ['**/test/**', '**/__tests__/**']
+                )
+                telegramNotify(
+                    credentialsId: TELEGRAM_CREDENTIALS,
+                    status: 'success',
+                    stage: 'OWASP Dependency-Check',
+                    project: projectInfo
+                )
+            }
+        }
+
+        stage('Docker Build & Push') {
+            steps {
+                script {
+                    builtImage = dockerBuild(
+                        project: projectInfo,
+                        appendBuildNumber: false
+                    )
+                    pushedImage = dockerPush(
+                        image: builtImage,
+                        credentialsId: DOCKER_CREDENTIALS,
+                        registry: DOCKER_REGISTRY
+                    )
+                }
+                telegramNotify(
+                    credentialsId: TELEGRAM_CREDENTIALS,
+                    status: 'success',
+                    stage: 'Docker Build & Push',
+                    project: projectInfo,
+                    image: pushedImage
+                )
+            }
+        }
+
+        stage('Deploy to Slave') {
+            steps {
+                script {
+                    // Allocate a single executor on SLAVE_LABEL so setup, run, and notification
+                    // execute together on the Slave node without double-locking executors.
+                    node(SLAVE_LABEL) {
+                        traefikSetup(
+                            network: TRAEFIK_NETWORK,
+                            acmeEmail: TRAEFIK_ACME_EMAIL ?: null
+                        )
+
+                        dockerContainerRun(
+                            image: pushedImage,
+                            credentialsId: PRIVATE_PULL_CRED ?: null,
+                            registry: DOCKER_REGISTRY,
+                            project: projectInfo,
+                            domain: APP_DOMAIN,
+                            traefikNetwork: TRAEFIK_NETWORK,
+                            enableTls: (TRAEFIK_ACME_EMAIL as boolean)
+                        )
+
+                        def scheme = TRAEFIK_ACME_EMAIL ? 'https' : 'http'
+                        def deployedUrl = APP_DOMAIN ? "${scheme}://${APP_DOMAIN}" : ''
+
+                        telegramNotify(
+                            credentialsId: TELEGRAM_CREDENTIALS,
+                            status: 'success',
+                            stage: 'Deploy to Slave',
+                            nodeName: env.NODE_NAME,
+                            project: projectInfo,
+                            image: pushedImage,
+                            url: deployedUrl,
+                            note: "Container deployed on ${env.NODE_NAME}"
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        failure {
+            telegramNotify(
+                credentialsId: TELEGRAM_CREDENTIALS,
+                status: 'failed',
+                stage: 'Pipeline Failed',
+                project: projectInfo,
+                image: pushedImage ?: builtImage
+            )
+        }
+    }
+}

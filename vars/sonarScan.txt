@@ -1,0 +1,33 @@
+sonarScan — Dynamic SonarQube Analysis & Quality Gate
+=====================================================
+
+Purpose
+-------
+Runs Maven, Gradle, or sonar-scanner CLI automatically using the detected
+project version, followed by an 8-minute Quality Gate webhook check by default.
+
+Signature
+---------
+sonarScan(Map config = [:])
+
+Required parameters
+-------------------
+  installationName  SonarQube Server installation name in Manage Jenkins -> System.
+  credentialsId     SonarQube authentication token credential ID.
+  toolName          Required when project.sonarMode == 'cli' (sonar-scanner tool name).
+
+Optional parameters
+-------------------
+  project           Map returned by projectTypeScan().
+  projectKey        Default: project.name ?: env.JOB_BASE_NAME.
+  projectName       Default: projectKey.
+  projectVersion    Default: project.version ?: Defaults.FALLBACK_VERSION ('1.0.0').
+  sources           Default: '.'.
+  extraArgs         Default: ''.
+  waitQualityGate   Default: true (Defaults.WAIT_QUALITY_GATE).
+  timeoutMinutes    Default: 8 (Defaults.QUALITY_GATE_TIMEOUT).
+
+Example
+-------
+  sonarScan(installationName: 'SonarQube', credentialsId: 'sonar-token',
+            toolName: 'sonar-scanner', project: projectInfo)

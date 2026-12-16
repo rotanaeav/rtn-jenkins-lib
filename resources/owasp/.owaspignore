@@ -1,0 +1,8 @@
+# Default excluded paths for OWASP Dependency-Check
+**/node_modules/**
+**/.git/**
+**/.next/**
+**/.scannerwork/**
+**/dist/**
+**/build/**
+**/target/**
