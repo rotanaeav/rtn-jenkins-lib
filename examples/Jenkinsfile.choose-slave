@@ -24,6 +24,8 @@ def PRIVATE_PULL_CRED    = ''
 def SLAVE_CANDIDATES     = ['slave-01', 'slave-02']
 def TRAEFIK_NETWORK      = 'traefik-net'
 def TRAEFIK_ACME_EMAIL   = ''
+def TRAEFIK_DASH_DOMAIN  = ''                         // optional (e.g. 'traefik.example.com')
+def TRAEFIK_DASH_CRED    = ''                         // required if TRAEFIK_DASH_DOMAIN is set (e.g. 'traefik-dashboard')
 
 def TELEGRAM_CREDENTIALS = 'telegram'
 def APP_DOMAIN           = 'app.example.com'
@@ -110,7 +112,9 @@ pipeline {
                     node(targetSlave) {
                         traefikSetup(
                             network: TRAEFIK_NETWORK,
-                            acmeEmail: TRAEFIK_ACME_EMAIL ?: null
+                            acmeEmail: TRAEFIK_ACME_EMAIL ?: null,
+                            dashboardDomain: TRAEFIK_DASH_DOMAIN ?: null,
+                            dashboardCredentialsId: TRAEFIK_DASH_CRED ?: null
                         )
 
                         dockerContainerRun(
