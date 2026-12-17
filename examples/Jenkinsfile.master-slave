@@ -34,6 +34,8 @@ def PRIVATE_PULL_CRED    = ''                         // set to DOCKER_CREDENTIA
 def SLAVE_LABEL          = 'slave-01'                 // label of the target deploy Slave node
 def TRAEFIK_NETWORK      = 'traefik-net'              // default is 'traefik-net'; change if using custom net
 def TRAEFIK_ACME_EMAIL   = ''                         // set email (e.g. 'ops@example.com') to enable HTTPS
+def TRAEFIK_DASH_DOMAIN  = ''                         // optional (e.g. 'traefik.example.com') to serve dashboard via domain
+def TRAEFIK_DASH_CRED    = ''                         // required if TRAEFIK_DASH_DOMAIN is set (e.g. 'traefik-dashboard')
 
 def TELEGRAM_CREDENTIALS = 'telegram'                 // usernamePassword: user=chatId, pass=botToken
 
@@ -127,7 +129,9 @@ pipeline {
                     node(SLAVE_LABEL) {
                         traefikSetup(
                             network: TRAEFIK_NETWORK,
-                            acmeEmail: TRAEFIK_ACME_EMAIL ?: null
+                            acmeEmail: TRAEFIK_ACME_EMAIL ?: null,
+                            dashboardDomain: TRAEFIK_DASH_DOMAIN ?: null,
+                            dashboardCredentialsId: TRAEFIK_DASH_CRED ?: null
                         )
 
                         dockerContainerRun(

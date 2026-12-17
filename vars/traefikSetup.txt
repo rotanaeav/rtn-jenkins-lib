@@ -18,12 +18,18 @@ Optional parameters
   network          Default: 'traefik-net' (Defaults.TRAEFIK_NETWORK).
   traefikNetwork   Alias for network.
   containerName    Default: 'traefik' (Defaults.TRAEFIK_CONTAINER).
-  httpPort         Default: 80 (entrypoint: web).
-  httpsPort        Default: 443 (entrypoint: websecure).
-  enableDashboard  Default: true.
-  dashboardPort    Default: 8080 (Defaults.TRAEFIK_DASHBOARD_PORT).
-  acmeEmail        Optional — enables Let's Encrypt HTTPS on :443 with persistent volume.
+  httpPort               Default: 80 (entrypoint: web).
+  httpsPort              Default: 443 (entrypoint: websecure).
+  enableDashboard        Default: true.
+  dashboardPort          Default: 8080 (Defaults.TRAEFIK_DASHBOARD_PORT) — used only when dashboardDomain is omitted.
+  dashboardDomain        Optional — route dashboard on a domain (e.g. 'traefik.domain.com') instead of exposing :8080.
+  dashboardCredentialsId Required when dashboardDomain is set — Jenkins 'Username with password' credential ID for BasicAuth.
+  credentialsId          Alias for dashboardCredentialsId.
+  acmeEmail              Optional — enables Let's Encrypt HTTPS on :443 with persistent volume.
+  recreate               Default: false — set true to recreate an already-running traefik container with updated settings.
 
-Example
--------
+Examples
+--------
   traefikSetup(slaveLabel: 'slave-01', network: 'traefik-net')
+  traefikSetup(slaveLabel: 'slave-01', acmeEmail: 'ops@domain.com',
+               dashboardDomain: 'traefik.domain.com', dashboardCredentialsId: 'traefik-dashboard')
