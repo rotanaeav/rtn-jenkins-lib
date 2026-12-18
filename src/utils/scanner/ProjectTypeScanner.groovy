@@ -71,13 +71,13 @@ class ProjectTypeScanner implements Serializable {
         if (steps.fileExists('package.json')) {
             def pkgJsonText = steps.readFile('package.json')
             def pkg = parseJsonText(pkgJsonText, 'package.json')
-            boolean isNext = (pkg?.scripts?.dev?.toString()?.contains('next') == true)
-                    || (pkg?.dependencies?.next != null)
-                    || (pkg?.devDependencies?.next != null)
-                    || steps.fileExists('next.config.js')
-                    || steps.fileExists('next.config.mjs')
-                    || steps.fileExists('next.config.ts')
-                    || pkgJsonText.contains('"next"')
+            boolean isNext = (pkg?.scripts?.dev?.toString()?.contains('next') == true) ||
+                    (pkg?.dependencies?.next != null) ||
+                    (pkg?.devDependencies?.next != null) ||
+                    steps.fileExists('next.config.js') ||
+                    steps.fileExists('next.config.mjs') ||
+                    steps.fileExists('next.config.ts') ||
+                    pkgJsonText.contains('"next"')
             if (isNext) {
                 return [type: 'nextjs', label: 'Next.js',
                         template: 'nextjs.Dockerfile', defaultPort: Defaults.PORT_NEXTJS,

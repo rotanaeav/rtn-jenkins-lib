@@ -42,10 +42,10 @@ def call(Map config = [:]) {
     }
 
     // ---- image tag ----
-    def detectedTag = config.imageTag
-            ?: project?.dockerTag
-            ?: project?.version
-            ?: Defaults.FALLBACK_VERSION
+    def detectedTag = config.imageTag ?:
+            project?.dockerTag ?:
+            project?.version ?:
+            Defaults.FALLBACK_VERSION
     def finalTag = sanitizeImageTag(detectedTag.toString())
     if (config.appendBuildNumber && env.BUILD_NUMBER) {
         finalTag = "${finalTag}-${env.BUILD_NUMBER}"
@@ -85,8 +85,8 @@ def call(Map config = [:]) {
     }
 
     // 3. nginx.conf (only when missing and required)
-    boolean needsNginx = (project?.requiresNginxConf == true)
-            || (template in ['react.Dockerfile', 'static.Dockerfile'])
+    boolean needsNginx = (project?.requiresNginxConf == true) ||
+            (template in ['react.Dockerfile', 'static.Dockerfile'])
     if (needsNginx && !fileExists('nginx.conf')) {
         def content = libraryResource('nginx/default.conf')
         writeFile(file: 'nginx.conf', text: content)

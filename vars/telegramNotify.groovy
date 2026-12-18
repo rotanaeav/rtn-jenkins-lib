@@ -154,10 +154,11 @@ private String statusEmoji(String statusUpper) {
 /** Minimal HTML escape for user-provided values. */
 private String escapeHtml(String value) {
     if (value == null) return ''
-    return value.toString()
-        .replace('&', '&amp;')
-        .replace('<', '&lt;')
-        .replace('>', '&gt;')
-        .replace('"', '&quot;')
-        .replace("'", '&#39;')
+    String escaped = value.toString()
+    escaped = escaped.replace('&', '&amp;')
+    escaped = escaped.replace('<', '&lt;')
+    escaped = escaped.replace('>', '&gt;')
+    escaped = escaped.replace('"', '&quot;')
+    escaped = escaped.replace("'", '&#39;')
+    return escaped
 }
