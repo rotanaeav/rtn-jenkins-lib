@@ -51,11 +51,14 @@ def call(Map config = [:]) {
         error "traefikSetup: dashboardCredentialsId (Jenkins 'Username with password' credential ID) is required when dashboardDomain ('${dashboardDomain}') is set."
     }
 
-    def dashboardSummary = !enableDashboard
-            ? 'disabled'
-            : (useDomainDashboard
-                ? "${acmeEmail ? 'https' : 'http'}://${dashboardDomain}/dashboard/ (credential: ${dashboardCredentialsId})"
-                : "true (:${dashboardPort})")
+    def dashboardSummary
+    if (!enableDashboard) {
+        dashboardSummary = 'disabled'
+    } else if (useDomainDashboard) {
+        dashboardSummary = "${acmeEmail ? 'https' : 'http'}://${dashboardDomain}/dashboard/ (credential: ${dashboardCredentialsId})"
+    } else {
+        dashboardSummary = "true (:${dashboardPort})"
+    }
 
     def run = {
         echo "=== traefikSetup ==="

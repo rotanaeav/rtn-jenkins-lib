@@ -44,9 +44,9 @@ def call(Map config = [:]) {
     def credentialsId = config.credentialsId
     def registry = (config.registry ?: '').toString().trim().replaceAll(/\/+$/, '')
     def project = config.project
-    def containerPort = config.containerPort
-            ?: project?.defaultPort
-            ?: Defaults.PORT_WEB_STATIC
+    def containerPort = config.containerPort ?:
+            project?.defaultPort ?:
+            Defaults.PORT_WEB_STATIC
     def hostPort = config.hostPort
     def domain = config.domain?.toString()?.trim()
     def pathPrefix = config.pathPrefix?.toString()?.trim()
